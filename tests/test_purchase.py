@@ -22,3 +22,11 @@ def test_club_cannot_book_more_places_than_its_points(client):
     assert response.status_code == 400
     assert b"Not enough points" in response.data
     assert int(server.competitions[0]["numberOfPlaces"]) == 25  # rien n'a bougé
+
+
+def test_club_cannot_book_more_places_than_available(client):
+    response = book(client, "Simply Lift", 10, competition="MiniRock Open")  # 10 places demandees pour 5 places seulement dans la compétition
+
+    assert response.status_code == 400
+    assert b"Not enough places available" in response.data
+    assert int(server.competitions[1]["numberOfPlaces"]) == 5  # rien n'a bougé
