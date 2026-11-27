@@ -1,0 +1,24 @@
+import server
+
+
+def book(client, club, places, competition="Future Open"):
+    return client.post(
+        "/purchasePlaces",
+        data={"competition": competition, "club": club, "places": str(places)},
+    )
+
+
+def test_club_can_book_within_its_points(client):
+    response = book(client, "Iron Temple", 3)
+
+    assert response.status_code == 200
+    assert b"Great-booking complete!" in response.data
+    assert int(server.competitions[0]["numberOfPlaces"]) == 22
+
+
+def test_club_cannot_book_more_places_than_its_points(client):
+    response = book(client, "Iron Temple", 5)  # 4 points seulement
+
+    assert response.status_code == 400
+    assert b"Not enough points" in response.data
+    assert int(server.competitions[0]["numberOfPlaces"]) == 25  # rien n'a bougé
