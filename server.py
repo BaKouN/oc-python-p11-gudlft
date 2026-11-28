@@ -1,4 +1,5 @@
 import json
+from datetime import datetime
 from flask import Flask,render_template,request,redirect,flash,url_for
 
 
@@ -22,6 +23,11 @@ MAX_PLACES_PER_CLUB = 12
 competitions = loadCompetitions()
 clubs = loadClubs()
 
+
+def isPast(competition):
+    return datetime.strptime(competition['date'], '%Y-%m-%d %H:%M:%S') < datetime.now()
+
+
 @app.route('/')
 def index():
     return render_template('index.html')
@@ -39,6 +45,9 @@ def showSummary():
 def book(competition,club):
     foundClub = [c for c in clubs if c['name'] == club][0]
     foundCompetition = [c for c in competitions if c['name'] == competition][0]
+    if isPast(foundCompetition):
+        flash("You cannot book places in a past competition")
+        return render_template('welcome.html', club=foundClub, competitions=competitions), 400
     if foundClub and foundCompetition:
         return render_template('booking.html',club=foundClub,competition=foundCompetition)
     else:
@@ -52,7 +61,10 @@ def purchasePlaces():
     club = [c for c in clubs if c['name'] == request.form['club']][0]
     placesRequired = int(request.form['places'])
     alreadyBooked = competition.setdefault('bookings', {}).get(club['name'], 0)
-    if placesRequired > int(competition['numberOfPlaces']):
+    if isPast(competition):
+        flash("You cannot book places in a past competition")
+        return render_template('welcome.html', club=club, competitions=competitions), 400
+    elif placesRequired > int(competition['numberOfPlaces']):
         flash("Not enough places available for this competition")
         return render_template('welcome.html', club=club, competitions=competitions), 400
     elif int(club['points']) < placesRequired :

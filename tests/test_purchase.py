@@ -83,3 +83,15 @@ def test_club_cannot_exceed_12_places_across_several_bookings(client, make_club,
     assert b"more than 12 places" in response.data
     assert int(competition["numberOfPlaces"]) == 15
     assert int(club["points"]) == 3
+
+
+def test_club_cannot_book_places_in_a_past_competition(client, make_club, make_competition):
+    club = make_club(points=10)
+    competition = make_competition(date="2020-03-27 10:00:00", places=25)
+
+    response = book(client, club, competition, places=2)
+
+    assert response.status_code == 400
+    assert b"past competition" in response.data
+    assert int(competition["numberOfPlaces"]) == 25
+    assert int(club["points"]) == 10
