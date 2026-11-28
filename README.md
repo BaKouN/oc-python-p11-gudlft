@@ -44,9 +44,15 @@
 
 5. Testing
 
-    Tests are written with [pytest](https://docs.pytest.org/) and live in the <code>tests</code> folder. Each test builds its own clubs and competitions, so the suite never reads or changes the JSON files.
+    Tests are written with [pytest](https://docs.pytest.org/) and live in the <code>tests</code> folder. Each test builds its own clubs and competitions, so the suite never changes the JSON files.
 
-    - Run the whole suite with <code>python -m pytest</code>.
+    - <code>tests/unit</code>: one route or one function at a time.
+
+    - <code>tests/integration</code>: several requests chained, the way a club secretary uses the app.
+
+    - <code>tests/performance</code>: the Locust scenario (see Performance below).
+
+    - Run the whole suite with <code>python -m pytest</code>, or one folder with <code>python -m pytest tests/unit</code>.
 
     - The same command measures coverage of <code>server.py</code> with [pytest-cov](https://pytest-cov.readthedocs.io/): a summary is printed in the terminal, and a browsable report is written to <code>htmlcov/index.html</code>.
 
@@ -63,4 +69,12 @@
     - The command fails if a request errors, if a page takes more than 5 seconds to load, or if a booking takes more than 2 seconds. The full report is written to <code>locust_reports/report.html</code>.
 
     - Restart the app before each run: bookings are kept in memory, so points and places are used up by the previous run.
+
+7. Conventions
+
+    - <code>main</code> is the source of truth: it only receives work whose tests all pass.
+
+    - One branch per bug, feature or improvement, named <code>bug/descriptive-name</code>, <code>feature/descriptive-name</code> or <code>improvement/descriptive-name</code>.
+
+    - <code>qa</code> is created from <code>main</code> for code review and is never merged back into it.
 
