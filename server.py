@@ -17,6 +17,8 @@ def loadCompetitions():
 app = Flask(__name__)
 app.secret_key = 'something_special'
 
+MAX_PLACES_PER_CLUB = 12
+
 competitions = loadCompetitions()
 clubs = loadClubs()
 
@@ -49,15 +51,20 @@ def purchasePlaces():
     competition = [c for c in competitions if c['name'] == request.form['competition']][0]
     club = [c for c in clubs if c['name'] == request.form['club']][0]
     placesRequired = int(request.form['places'])
+    alreadyBooked = competition.setdefault('bookings', {}).get(club['name'], 0)
     if placesRequired > int(competition['numberOfPlaces']):
         flash("Not enough places available for this competition")
         return render_template('welcome.html', club=club, competitions=competitions), 400
     elif int(club['points']) < placesRequired :
         flash("Not enough points to register that many spots for this competition")
         return render_template('welcome.html', club=club, competitions=competitions), 400
+    elif alreadyBooked + placesRequired > MAX_PLACES_PER_CLUB:
+        flash(f"You cannot book more than {MAX_PLACES_PER_CLUB} places per competition")
+        return render_template('welcome.html', club=club, competitions=competitions), 400
     else:
         competition['numberOfPlaces'] = int(competition['numberOfPlaces']) - placesRequired
         club['points'] = int(club['points']) - placesRequired
+        competition['bookings'][club['name']] = alreadyBooked + placesRequired
         flash('Great-booking complete!')
         return render_template('welcome.html', club=club, competitions=competitions)
 
