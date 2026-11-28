@@ -44,8 +44,9 @@
 
 5. Testing
 
-    You are free to use whatever testing framework you like-the main thing is that you can show what tests you are using.
+    Tests are written with [pytest](https://docs.pytest.org/) and live in the <code>tests</code> folder. Each test builds its own clubs and competitions, so the suite never reads or changes the JSON files.
 
-    We also like to show how well we're testing, so there's a module called 
-    [coverage](https://coverage.readthedocs.io/en/coverage-5.1/) you should add to your project.
+    - Run the whole suite with <code>python -m pytest</code>.
+
+    - The same command measures coverage of <code>server.py</code> with [pytest-cov](https://pytest-cov.readthedocs.io/): a summary is printed in the terminal, and a browsable report is written to <code>htmlcov/index.html</code>.
 
