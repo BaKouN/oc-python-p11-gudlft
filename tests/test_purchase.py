@@ -1,8 +1,4 @@
-def book(client, club, competition, places):
-    return client.post(
-        "/purchasePlaces",
-        data={"club": club["name"], "competition": competition["name"], "places": str(places)},
-    )
+from tests.helpers import book
 
 
 def test_club_can_book_within_its_points(client, make_club, make_competition):
