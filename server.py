@@ -28,6 +28,19 @@ def isPast(competition):
     return datetime.strptime(competition['date'], '%Y-%m-%d %H:%M:%S') < datetime.now()
 
 
+def findByName(items, name):
+    return next((item for item in items if item['name'] == name), None)
+
+
+def parsePlaces(value):
+    """Nombre de places demandé, ou None si la saisie n'est pas un entier strictement positif."""
+    try:
+        places = int(value)
+    except ValueError:
+        return None
+    return places if places > 0 else None
+
+
 @app.route('/')
 def index():
     return render_template('index.html')
@@ -43,23 +56,28 @@ def showSummary():
 
 @app.route('/book/<competition>/<club>')
 def book(competition,club):
-    foundClub = [c for c in clubs if c['name'] == club][0]
-    foundCompetition = [c for c in competitions if c['name'] == competition][0]
+    foundClub = findByName(clubs, club)
+    foundCompetition = findByName(competitions, competition)
+    if foundClub is None or foundCompetition is None:
+        flash("Something went wrong-please try again")
+        return render_template('index.html'), 404
     if isPast(foundCompetition):
         flash("You cannot book places in a past competition")
         return render_template('welcome.html', club=foundClub, competitions=competitions), 400
-    if foundClub and foundCompetition:
-        return render_template('booking.html',club=foundClub,competition=foundCompetition)
-    else:
-        flash("Something went wrong-please try again")
-        return render_template('welcome.html', club=club, competitions=competitions)
+    return render_template('booking.html',club=foundClub,competition=foundCompetition)
 
 
 @app.route('/purchasePlaces',methods=['POST'])
 def purchasePlaces():
-    competition = [c for c in competitions if c['name'] == request.form['competition']][0]
-    club = [c for c in clubs if c['name'] == request.form['club']][0]
-    placesRequired = int(request.form['places'])
+    competition = findByName(competitions, request.form['competition'])
+    club = findByName(clubs, request.form['club'])
+    if club is None or competition is None:
+        flash("Something went wrong-please try again")
+        return render_template('index.html'), 404
+    placesRequired = parsePlaces(request.form['places'])
+    if placesRequired is None:
+        flash("Please enter a valid number of places")
+        return render_template('welcome.html', club=club, competitions=competitions), 400
     alreadyBooked = competition.setdefault('bookings', {}).get(club['name'], 0)
     if isPast(competition):
         flash("You cannot book places in a past competition")

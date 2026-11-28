@@ -1,3 +1,5 @@
+import pytest
+
 from tests.helpers import book
 
 
@@ -90,4 +92,37 @@ def test_club_cannot_book_places_in_a_past_competition(client, make_club, make_c
     assert response.status_code == 400
     assert b"past competition" in response.data
     assert int(competition["numberOfPlaces"]) == 25
+    assert int(club["points"]) == 10
+
+
+@pytest.mark.parametrize("places", ["", "abc", "1.5", "0", "-5"])
+def test_booking_is_refused_when_places_is_not_a_positive_number(client, make_club, make_competition, places):
+    club = make_club(points=10)
+    competition = make_competition(places=25)
+
+    response = book(client, club, competition, places=places)
+
+    assert response.status_code == 400
+    assert b"valid number of places" in response.data
+    assert int(competition["numberOfPlaces"]) == 25
+    assert int(club["points"]) == 10
+
+
+def test_booking_for_an_unknown_club_is_not_found(client, make_competition):
+    unknown_club = {"name": "Ghost Club"}
+    competition = make_competition(places=25)
+
+    response = book(client, unknown_club, competition, places=2)
+
+    assert response.status_code == 404
+    assert int(competition["numberOfPlaces"]) == 25
+
+
+def test_booking_for_an_unknown_competition_is_not_found(client, make_club):
+    club = make_club(points=10)
+    unknown_competition = {"name": "Ghost Open"}
+
+    response = book(client, club, unknown_competition, places=2)
+
+    assert response.status_code == 404
     assert int(club["points"]) == 10
