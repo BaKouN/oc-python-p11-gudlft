@@ -13,6 +13,7 @@ CLUBS = [
 
 COMPETITIONS = [
     {"name": "Future Open", "date": "2030-06-01 10:00:00", "numberOfPlaces": "25"},
+    {"name": "MiniRock Open", "date": "2030-06-01 10:00:00", "numberOfPlaces": "5"},
 ]
 
 
