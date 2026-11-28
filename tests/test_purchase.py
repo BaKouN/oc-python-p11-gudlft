@@ -7,9 +7,17 @@ def book(client, club, places, competition="Future Open"):
         data={"competition": competition, "club": club, "places": str(places)},
     )
 
+def find_by_name(items, name):
+    return next(item for item in items if item["name"] == name)
+
+
 def places_left(competition_name):
-    found = next(c for c in server.competitions if c["name"] == competition_name)
-    return int(found["numberOfPlaces"])
+    return int(find_by_name(server.competitions, competition_name)["numberOfPlaces"])
+
+
+def points_left(club_name):
+    return int(find_by_name(server.clubs, club_name)["points"])
+
 
 def test_club_can_book_within_its_points(client):
     response = book(client, "Iron Temple", 3)
@@ -19,12 +27,20 @@ def test_club_can_book_within_its_points(client):
     assert places_left("Future Open") == 22
 
 
+def test_booking_deducts_points_from_club(client):
+    response = book(client, "Iron Temple", 3)  # 4 points au départ
+
+    assert points_left("Iron Temple") == 1
+    assert b"Points available: 1" in response.data  # le solde affiché est à jour
+
+
 def test_club_cannot_book_more_places_than_its_points(client):
     response = book(client, "Iron Temple", 5)  # 4 points seulement
 
     assert response.status_code == 400
     assert b"Not enough points" in response.data
     assert places_left("Future Open") == 25  # rien n'a bougé
+    assert points_left("Iron Temple") == 4  # réservation refusée : aucun point débité
 
 
 def test_club_cannot_book_more_places_than_available(client):
