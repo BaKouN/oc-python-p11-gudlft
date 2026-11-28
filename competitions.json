@@ -9,6 +9,11 @@
             "name": "Fall Classic",
             "date": "2020-10-22 13:30:00",
             "numberOfPlaces": "13"
+        },
+        {
+            "name": "Winter Showdown",
+            "date": "2027-12-11 10:00:00",
+            "numberOfPlaces": "30"
         }
     ]
 }

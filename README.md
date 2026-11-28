@@ -50,3 +50,17 @@
 
     - The same command measures coverage of <code>server.py</code> with [pytest-cov](https://pytest-cov.readthedocs.io/): a summary is printed in the terminal, and a browsable report is written to <code>htmlcov/index.html</code>.
 
+6. Performance
+
+    Performance is measured with [Locust](https://locust.io/): six club secretaries use the app at the same time. The scenario is in <code>tests/performance/locustfile.py</code>.
+
+    - Start the app in a first terminal: <code>python -m flask --app server run --port 5001</code>. Port 5001 is used because macOS reserves port 5000.
+
+    - Run the test in a second terminal:
+
+        <code>mkdir -p locust_reports && python -m locust -f tests/performance/locustfile.py --headless -u 6 -r 6 -t 30s --host http://127.0.0.1:5001 --html locust_reports/report.html</code>
+
+    - The command fails if a request errors, if a page takes more than 5 seconds to load, or if a booking takes more than 2 seconds. The full report is written to <code>locust_reports/report.html</code>.
+
+    - Restart the app before each run: bookings are kept in memory, so points and places are used up by the previous run.
+
